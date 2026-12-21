@@ -147,3 +147,29 @@ test('备份详情、数据库与备份只读检查和手动更新', async ({ pa
   await p.setViewportSize({ width: 320, height: 780 })
   await shot(p, 'backup-small')
 })
+test('保存设置只提交表单内的改动，不撤销同时调整的侧栏和首页布局', async ({ page: p }) => {
+  const dlg = p.getByRole('dialog')
+  const original = (await state(p)).prefs
+  await p.goto('/#settings')
+  await p.getByLabel('昵称').fill('偏好验证')
+  await p.getByTitle('收起侧栏').click()
+  await expect(p.getByTitle('展开侧栏')).toBeVisible()
+  await p.getByRole('button', { name: '调整首页布局' }).click()
+  await dlg.getByTitle('隐藏', { exact: true }).first().click()
+  await dlg.getByText('应用布局').click()
+  await expect(dlg).toHaveCount(0)
+  const layout = (await state(p)).prefs.layout
+  expect(layout).not.toEqual(original.layout)
+  await p.getByRole('button', { name: '保存设置' }).click()
+  await expect(p.getByText('偏好已保存')).toBeVisible()
+  const saved = (await state(p)).prefs
+  expect(saved.nick).toBe('偏好验证')
+  expect(saved.collapsed).toBe(true)
+  expect(saved.layout).toEqual(layout)
+  await expect(p.getByTitle('展开侧栏')).toBeVisible()
+  const restore = await p.request.post('/api/demo/change', {
+    data: { rev: (await state(p)).rev, prefs: original },
+    headers: { 'x-myspace': '1' },
+  })
+  expect(restore.ok()).toBe(true)
+})
