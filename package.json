@@ -1,0 +1,57 @@
+{
+  "name": "myspace-community",
+  "version": "0.4.0-beta.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/run.mjs server/main.ts",
+    "dev": "npm run notices && node scripts/run.mjs node_modules/vite/bin/vite.js",
+    "build": "npm run notices && npm run check && node scripts/run.mjs node_modules/vite/bin/vite.js build",
+    "check": "node scripts/run.mjs node_modules/typescript/bin/tsc --noEmit",
+    "build:android": "npm run build && python.exe android/build.py",
+    "test:android": "node scripts/prepare.mjs && node scripts/run.mjs --test tests/android.test.ts",
+    "test": "node scripts/prepare.mjs && node scripts/run.mjs --test tests/core.test.ts tests/restart.test.ts tests/sync.test.ts tests/daily.test.ts tests/assistant.test.ts",
+    "test:e2e": "node scripts/run.mjs node_modules/@playwright/test/cli.js test",
+    "format": "node scripts/run.mjs node_modules/prettier/bin/prettier.cjs --write src server shared scripts tests",
+    "notices": "node scripts/run.mjs scripts/notices.mjs",
+    "build:windows": "npm run build && python.exe windows/build.py",
+    "test:windows": "python.exe windows/verify.py",
+    "release:local": "npm run build && python.exe android/build.py && python.exe windows/build.py && npm run test:windows && python.exe scripts/archive.py"
+  },
+  "dependencies": {
+    "date-fns": "^4.1.0",
+    "ical.js": "^2.2.1",
+    "jsqr": "^1.4.0",
+    "katex": "^0.16.22",
+    "lucide-react": "^0.562.0",
+    "qrcode": "^1.5.4",
+    "react": "^19.2.3",
+    "react-dom": "^19.2.3",
+    "react-markdown": "^10.1.0",
+    "read-excel-file": "^5.8.8",
+    "recharts": "^3.6.0",
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0",
+    "selfsigned": "^5.5.0",
+    "write-excel-file": "^2.3.10",
+    "zod": "^4.3.5"
+  },
+  "optionalDependencies": {
+    "node-win-x64": "24.14.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.57.0",
+    "@types/node": "^24.10.0",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19.2.7",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^5.1.2",
+    "fflate": "0.7.5",
+    "prettier": "^3.7.4",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0",
+    "esbuild": "0.28.2"
+  },
+  "license": "MIT"
+}

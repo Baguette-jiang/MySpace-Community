@@ -1,0 +1,241 @@
+.phone-nav {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 8;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: center;
+  background: var(--paper);
+  padding: 6px 7px calc(6px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+  box-shadow: 0 -5px 20px #102e2206;
+}
+.phone-nav button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 500;
+  gap: 3px;
+  height: 52px;
+  color: var(--sub);
+}
+.phone-nav button svg {
+  width: 21px;
+  height: 21px;
+}
+.phone-nav button[aria-current] {
+  color: var(--accent);
+  font-weight: 650;
+}
+.phone-nav .phone-add {
+  color: white;
+  background: var(--brand);
+  border-radius: 16px;
+  justify-self: center;
+  width: 47px;
+  height: 42px;
+}
+.phone-nav .phone-add svg {
+  width: 25px;
+  height: 25px;
+}
+.phone-nav i {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--amber);
+  border: 1px solid var(--paper);
+  position: absolute;
+  top: 3px;
+  left: calc(50% + 8px);
+}
+.android .main {
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+body:has(.android) > .toast {
+  bottom: calc(78px + env(safe-area-inset-bottom));
+}
+@media (min-width: 981px) {
+  .android .phone-nav {
+    left: var(--rail);
+  }
+}
+.sync-panel {
+  gap: 18px;
+  line-height: 1.7;
+}
+.sync-panel .primary,
+.sync-panel .secondary {
+  min-height: 43px;
+  justify-content: center;
+}
+.sync-panel small svg,
+.sync-panel h3 svg {
+  vertical-align: middle;
+}
+.sync-panel video:not([hidden]) {
+  width: 100%;
+  border-radius: 16px;
+  background: #131a17;
+  height: min(40dvh, 320px);
+  object-fit: contain;
+}
+.sync-hero:not([hidden]),
+.verify {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  text-align: center;
+  color: var(--ink);
+}
+.sync-hero > svg {
+  width: 54px;
+  height: 54px;
+  padding: 12px;
+  background: var(--accent-bg);
+  color: var(--accent);
+  border-radius: 17px;
+}
+.sync-panel p {
+  color: var(--sub);
+}
+.sync-hero .primary {
+  min-width: 128px;
+  margin-top: 8px;
+}
+.pair-qr {
+  width: min(328px, 100%, 43dvh);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+}
+.sync-notice {
+  display: flex;
+  gap: 10px;
+  padding: 13px 15px;
+  color: var(--sub);
+  font-size: 13px;
+  background: var(--soft);
+  border-radius: 12px;
+}
+.sync-notice svg {
+  margin-top: 3px;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.verify {
+  background: var(--accent-bg);
+  border-radius: 15px;
+  padding: 17px 12px;
+  gap: 4px;
+}
+.verify strong {
+  color: var(--accent);
+  letter-spacing: 0.16em;
+  padding-left: 0.16em;
+  font-size: 34px;
+  font-family: ui-monospace, Consolas, monospace;
+}
+.sync-counts {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  padding: 12px 0;
+}
+.sync-counts div {
+  color: var(--sub);
+  text-align: center;
+  font-size: 12px;
+}
+.sync-counts div + div {
+  border-left: 1px solid var(--line);
+}
+.sync-counts b {
+  display: block;
+  color: var(--ink);
+  font-size: 19px;
+}
+.conflict {
+  padding: 14px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+}
+.conflict h3 {
+  color: var(--amber);
+}
+.conflict label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  margin: 0 0 4px;
+}
+.conflict > div {
+  background: var(--soft);
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 9px;
+  border: 1px solid transparent;
+}
+.conflict > div:has(:checked) {
+  border-color: var(--accent);
+  background: var(--accent-bg);
+}
+.conflict label input {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+}
+.conflict h3 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.conflict summary {
+  padding-left: 22px;
+}
+.conflict summary {
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.conflict pre {
+  max-height: 210px;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--soft);
+  padding: 10px;
+  border-radius: 8px;
+}
+.choose-qr {
+  position: relative;
+  flex-direction: row;
+  cursor: pointer;
+  overflow: hidden;
+}
+.choose-qr:focus-within {
+  outline: 2px solid var(--accent);
+}
+.choose-qr input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* Keep focused controls above the fixed navigation and transient undo action. */
+html:has(.android) {
+  scroll-padding-bottom: calc(138px + env(safe-area-inset-bottom));
+}
+.android .notices {
+  margin-bottom: 64px;
+}
