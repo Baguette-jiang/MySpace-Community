@@ -2,22 +2,22 @@
 
 一款离线可用的中文个人工作台，支持 Windows 和 Android。你可以只用它记下明天的事，也可以把一段时间的任务、日程和笔记放进同一个项目。无需注册或自建服务器。
 
-**0.4.0-beta.1** · [试用指南](docs/先读我.txt) · [从源码构建](BUILD.md) · [更新记录](CHANGELOG.md) · [MIT 许可](LICENSE)
+**[下载 0.4.0 Beta 1](https://github.com/Baguette-jiang/MySpace-Community/releases/tag/v0.4.0-beta.1)** · [试用指南](docs/先读我.txt) · [从源码构建](BUILD.md) · [更新记录](CHANGELOG.md) · [MIT 许可](LICENSE)
 
 ![Windows 演示空间，今日聚焦与一周日程](docs/screens/home.png)
 
 ## 选一个文件开始
 
-| 设备 | 发行文件 | 打开方式 |
+| 设备 | 点击下载 | 打开方式 |
 | --- | --- | --- |
-| Windows 10 / 11 x64 | `MySpace-Community-0.4.0-beta.1-win-x64-Setup.exe` | 双击安装，可创建桌面快捷方式 |
-| Windows 免安装 | `MySpace-Community-0.4.0-beta.1-win-x64.zip` | 完整解压到新文件夹，打开 `MySpace.exe` |
-| Android 8 及以上 | `MySpace-Community-0.4.0-beta.1-android.apk` | 在手机上打开安装包，建议使用较新的系统 WebView |
-| 开发者 | `MySpace-Community-0.4.0-beta.1-source.zip` | 包含两端源码、测试、锁文件和构建脚本 |
+| Windows 10 / 11 x64 | [安装版 EXE](https://github.com/Baguette-jiang/MySpace-Community/releases/download/v0.4.0-beta.1/MySpace-Community-0.4.0-beta.1-win-x64-Setup.exe) | 双击安装，可创建桌面快捷方式 |
+| Windows 免安装 | [免安装 ZIP](https://github.com/Baguette-jiang/MySpace-Community/releases/download/v0.4.0-beta.1/MySpace-Community-0.4.0-beta.1-win-x64.zip) | 完整解压到新文件夹，打开 `MySpace.exe` |
+| Android 8 及以上 | [安卓 APK](https://github.com/Baguette-jiang/MySpace-Community/releases/download/v0.4.0-beta.1/MySpace-Community-0.4.0-beta.1-android.apk) | 在手机上打开安装包，建议使用较新的系统 WebView |
+| 开发者 | [源码 ZIP](https://github.com/Baguette-jiang/MySpace-Community/releases/download/v0.4.0-beta.1/MySpace-Community-0.4.0-beta.1-source.zip) | 包含两端源码、测试、锁文件和构建脚本 |
 
 Windows 需要 .NET Framework 4.8 和现代浏览器，程序自带 Node.js。应用在默认浏览器内打开本机地址 `http://127.0.0.1:4328`。关掉网页后，双击系统托盘的叶子可以重新打开，右键菜单可退出。安装版与免安装版共用当前用户的通用版数据。
 
-Windows 文件尚未做代码签名。只从可信来源取得安装包。可用 PowerShell 的 `Get-FileHash -Algorithm SHA256 文件名` 与同版 `SHA256SUMS.txt` 核对。
+Windows 文件尚未做代码签名。只从可信来源取得安装包。可用 PowerShell 的 `Get-FileHash -Algorithm SHA256 文件名` 与同版 [SHA256SUMS.txt](https://github.com/Baguette-jiang/MySpace-Community/releases/download/v0.4.0-beta.1/SHA256SUMS.txt) 核对。
 
 ## 花一分钟试试
 
@@ -42,7 +42,7 @@ Windows 文件尚未做代码签名。只从可信来源取得安装包。可用
 
 ## 参与项目
 
-遇到问题，请提供版本号、系统版本、操作步骤、预期和实际结果。附图前遮住私人内容，避免附上数据库、备份、配对码或密钥。
+遇到问题，欢迎在 [Issues](https://github.com/Baguette-jiang/MySpace-Community/issues) 提供版本号、系统版本、操作步骤、预期和实际结果。反馈是公开的，附图前请遮住私人内容，避免附上数据库、备份、配对码或密钥。
 
 [构建说明](BUILD.md) · [测试清单](TESTING.md) · [系统结构](ARCHITECTURE.md) · [存储格式](DATABASE.md)
 
