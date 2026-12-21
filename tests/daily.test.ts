@@ -90,6 +90,34 @@ test('一句话日期用本地日历，跨年、星期、上午下午及半点',
   assert.equal(interpret('晚上七点一刻开组会', today).props.time, '19:15')
   assert.equal(interpret('2027年2月2日 09:30 面试', today).props.date, '2027-02-02')
 })
+test('一句话里的晚上12点是当晚结束时的午夜，记为次日 00:00，中午和凌晨不变', () => {
+  assert.deepEqual(interpret('今晚12点上线', today).props, {
+    title: '上线',
+    date: tomorrow,
+    time: '00:00',
+    status: '日程',
+  })
+  assert.deepEqual(interpret('明天晚上十二点半交论文', today).props, {
+    title: '交论文',
+    date: '2027-01-02',
+    time: '00:30',
+  })
+  assert.equal(interpret('晚上0点抢票', today).props.date, tomorrow)
+  assert.deepEqual(interpret('晚上11点睡觉', today).props, {
+    title: '睡觉',
+    date: today,
+    time: '23:00',
+    status: '日程',
+  })
+  assert.deepEqual(interpret('中午12点吃饭', today).props, {
+    title: '吃饭',
+    date: today,
+    time: '12:00',
+    status: '日程',
+  })
+  assert.equal(interpret('凌晨12点上线', today).props.date, today)
+  assert.equal(interpret('凌晨12点上线', today).props.time, '00:00')
+})
 test('收支按分保存，歧义和无效信息留在收件箱', () => {
   const bill = interpret('午饭花了18元', today)
   assert.deepEqual(bill.props, {
