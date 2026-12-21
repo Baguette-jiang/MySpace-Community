@@ -160,7 +160,9 @@ function Focus({
               )}
             </>
           ) : (
-            <DragList items={rows.slice(0, 6)}>{(i) => <TaskLine item={i} grip brief />}</DragList>
+            <DragList items={rows.slice(0, 6)} focusSlots={tab === '今天'}>
+              {(i) => <TaskLine item={i} grip brief />}
+            </DragList>
           )
         ) : tab === '今天' ? (
           <>

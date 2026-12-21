@@ -278,8 +278,18 @@ export function Move({ at, size, onMove }: { at: number; size: number; onMove: (
     </div>
   )
 }
-export function DragList({ items, children }: { items: Item[]; children: (i: Item) => ReactNode }) {
-  const { save, today, page } = useApp()
+// With focusSlots, the list starts with today's focus: a task dropped into one of those slots
+// becomes today's focus and one moved out of them loses it. Other focus days are kept.
+export function DragList({
+  items,
+  children,
+  focusSlots = false,
+}: {
+  items: Item[]
+  children: (i: Item) => ReactNode
+  focusSlots?: boolean
+}) {
+  const { save, today } = useApp()
   return items.map((i, n) => (
     <div
       key={i.id}
@@ -296,8 +306,11 @@ export function DragList({ items, children }: { items: Item[]; children: (i: Ite
             items: reorder(items, pos, n).map((r, index) => ({
               ...r,
               rank: ranks[index] + index / 100,
-              ...(page === 'home' && items.some((row) => row.focusDay === today)
-                ? { focusDay: items[index].focusDay === today ? today : '' }
+              ...(focusSlots && items.some((row) => row.focusDay === today)
+                ? {
+                    focusDay:
+                      items[index].focusDay === today ? today : r.focusDay === today ? '' : r.focusDay,
+                  }
                 : {}),
             })),
           },

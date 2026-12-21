@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
-import type { State } from '../shared/model.ts'
+import { make, type Item, type State } from '../shared/model.ts'
 import { day } from '../shared/dates.ts'
 const dir = '.local/screens'
 mkdirSync(dir, { recursive: true })
@@ -172,4 +172,43 @@ test('保存设置只提交表单内的改动，不撤销同时调整的侧栏�
     headers: { 'x-myspace': '1' },
   })
   expect(restore.ok()).toBe(true)
+})
+test('首页拖动排序只在今天列表按位置调整今日聚焦，保留明日聚焦', async ({ page: p }) => {
+  const [today, tomorrow] = [day(), day(1)]
+  const focused = make('task', '逾期且今日聚焦', { date: day(-1), focusDay: today, rank: -20 })
+  const behind = make('task', '逾期未聚焦', { date: day(-1), rank: -19 })
+  const planned = make('task', '已选为明日聚焦', { date: today, focusDay: tomorrow, rank: -10 })
+  const plain = make('task', '今天到期未聚焦', { date: today, rank: -9 })
+  const write = async (items: Item[]) => {
+    const res = await p.request.post('/api/demo/change', {
+      data: { rev: (await state(p)).rev, items },
+      headers: { 'x-myspace': '1' },
+    })
+    expect(res.ok()).toBe(true)
+  }
+  const current = async () => new Map((await state(p)).items.map((i) => [i.id, i]))
+  const before = async (a: Item, b: Item) => {
+    const rows = await current()
+    return rows.get(a.id)!.rank < rows.get(b.id)!.rank
+  }
+  await write([focused, behind, planned, plain])
+  await p.reload()
+  const list = p.locator('.focus-list')
+  await list
+    .getByText(plain.title, { exact: true })
+    .dragTo(list.getByText(planned.title, { exact: true }))
+  await expect.poll(() => before(plain, planned)).toBe(true)
+  let rows = await current()
+  expect(rows.get(planned.id)!.focusDay).toBe(tomorrow)
+  expect(rows.get(focused.id)!.focusDay).toBe(today)
+  await p.locator('.focus-tabs button', { hasText: '已逾期' }).click()
+  await list
+    .getByText(behind.title, { exact: true })
+    .dragTo(list.getByText(focused.title, { exact: true }))
+  await expect.poll(() => before(behind, focused)).toBe(true)
+  rows = await current()
+  expect(rows.get(focused.id)!.focusDay).toBe(today)
+  expect(rows.get(behind.id)!.focusDay).toBe('')
+  const stamp = new Date().toISOString()
+  await write([focused, behind, planned, plain].map((i) => ({ ...rows.get(i.id)!, deleted: stamp })))
 })
