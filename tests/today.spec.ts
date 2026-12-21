@@ -1,6 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { mkdirSync } from 'node:fs'
-import type { State } from '../shared/model.ts'
+import { make, type Item, type State } from '../shared/model.ts'
 import { day } from '../shared/dates.ts'
 const dir = '.local/screens'
 mkdirSync(dir, { recursive: true })
@@ -146,4 +146,69 @@ test('备份详情、数据库与备份只读检查和手动更新', async ({ pa
   await expect(p.getByText('当前数据库检查通过')).toHaveCount(0)
   await p.setViewportSize({ width: 320, height: 780 })
   await shot(p, 'backup-small')
+})
+test('保存设置只提交表单内的改动，不撤销同时调整的侧栏和首页布局', async ({ page: p }) => {
+  const dlg = p.getByRole('dialog')
+  const original = (await state(p)).prefs
+  await p.goto('/#settings')
+  await p.getByLabel('昵称').fill('偏好验证')
+  await p.getByTitle('收起侧栏').click()
+  await expect(p.getByTitle('展开侧栏')).toBeVisible()
+  await p.getByRole('button', { name: '调整首页布局' }).click()
+  await dlg.getByTitle('隐藏', { exact: true }).first().click()
+  await dlg.getByText('应用布局').click()
+  await expect(dlg).toHaveCount(0)
+  const layout = (await state(p)).prefs.layout
+  expect(layout).not.toEqual(original.layout)
+  await p.getByRole('button', { name: '保存设置' }).click()
+  await expect(p.getByText('偏好已保存')).toBeVisible()
+  const saved = (await state(p)).prefs
+  expect(saved.nick).toBe('偏好验证')
+  expect(saved.collapsed).toBe(true)
+  expect(saved.layout).toEqual(layout)
+  await expect(p.getByTitle('展开侧栏')).toBeVisible()
+  const restore = await p.request.post('/api/demo/change', {
+    data: { rev: (await state(p)).rev, prefs: original },
+    headers: { 'x-myspace': '1' },
+  })
+  expect(restore.ok()).toBe(true)
+})
+test('首页拖动排序只在今天列表按位置调整今日聚焦，保留明日聚焦', async ({ page: p }) => {
+  const [today, tomorrow] = [day(), day(1)]
+  const focused = make('task', '逾期且今日聚焦', { date: day(-1), focusDay: today, rank: -20 })
+  const behind = make('task', '逾期未聚焦', { date: day(-1), rank: -19 })
+  const planned = make('task', '已选为明日聚焦', { date: today, focusDay: tomorrow, rank: -10 })
+  const plain = make('task', '今天到期未聚焦', { date: today, rank: -9 })
+  const write = async (items: Item[]) => {
+    const res = await p.request.post('/api/demo/change', {
+      data: { rev: (await state(p)).rev, items },
+      headers: { 'x-myspace': '1' },
+    })
+    expect(res.ok()).toBe(true)
+  }
+  const current = async () => new Map((await state(p)).items.map((i) => [i.id, i]))
+  const before = async (a: Item, b: Item) => {
+    const rows = await current()
+    return rows.get(a.id)!.rank < rows.get(b.id)!.rank
+  }
+  await write([focused, behind, planned, plain])
+  await p.reload()
+  const list = p.locator('.focus-list')
+  await list
+    .getByText(plain.title, { exact: true })
+    .dragTo(list.getByText(planned.title, { exact: true }))
+  await expect.poll(() => before(plain, planned)).toBe(true)
+  let rows = await current()
+  expect(rows.get(planned.id)!.focusDay).toBe(tomorrow)
+  expect(rows.get(focused.id)!.focusDay).toBe(today)
+  await p.locator('.focus-tabs button', { hasText: '已逾期' }).click()
+  await list
+    .getByText(behind.title, { exact: true })
+    .dragTo(list.getByText(focused.title, { exact: true }))
+  await expect.poll(() => before(behind, focused)).toBe(true)
+  rows = await current()
+  expect(rows.get(focused.id)!.focusDay).toBe(today)
+  expect(rows.get(behind.id)!.focusDay).toBe('')
+  const stamp = new Date().toISOString()
+  await write([focused, behind, planned, plain].map((i) => ({ ...rows.get(i.id)!, deleted: stamp })))
 })

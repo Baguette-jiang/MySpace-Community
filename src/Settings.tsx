@@ -218,6 +218,7 @@ function Preferences({ nav }: { nav: boolean }) {
     open,
     notice,
   } = useApp()
+  const [start] = useState(prefs)
   const [p, set] = useState(prefs)
   const [customName, name] = useState('')
   const [areas, setAreas] = useState(p.areas.join('，'))
@@ -233,21 +234,26 @@ function Preferences({ nav }: { nav: boolean }) {
           notice('专注时间应在 1 到 240 分钟之间', true)
           return
         }
-        void preferences(
-          {
-            ...p,
-            areas: [
-              ...new Set([
-                ...areas
-                  .split(/[,，]/)
-                  .map((s) => s.trim())
-                  .filter(Boolean),
-                ...p.custom.map((r) => r.area),
-              ]),
-            ],
-          },
-          nav ? '导航已保存' : '偏好已保存',
-        )
+        const next: Prefs = {
+          ...p,
+          areas: [
+            ...new Set([
+              ...areas
+                .split(/[,，]/)
+                .map((s) => s.trim())
+                .filter(Boolean),
+              ...p.custom.map((r) => r.area),
+            ]),
+          ],
+        }
+        // Send only what this form changed. Other preferences may have been saved while it
+        // was open (sidebar, home layout and mode), and the form's copy of them is stale.
+        const changed = Object.fromEntries(
+          Object.entries(next).filter(
+            ([k, v]) => JSON.stringify(v) !== JSON.stringify(start[k as keyof Prefs]),
+          ),
+        ) as Partial<Prefs>
+        void preferences(changed, nav ? '导航已保存' : '偏好已保存')
       }}
     >
       {nav ? (

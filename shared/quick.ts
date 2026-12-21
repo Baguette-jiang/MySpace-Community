@@ -56,7 +56,7 @@ function parseDate(text: string, today: string) {
 }
 function parseClock(text: string) {
   const matches = [...text.matchAll(clocks)]
-  if (!matches.length) return { time: '', text }
+  if (!matches.length) return { time: '', text, nextDay: false }
   if (matches.length > 1) return null
   const [token, period, raw, minutes, zh] = matches[0]
   let h = numberCN(raw)
@@ -73,10 +73,17 @@ function parseClock(text: string) {
             : 0
   if (!Number.isInteger(h) || !Number.isInteger(minute) || h > 23 || minute > 59 || (period && h > 12))
     return null
-  if (/下午|傍晚|晚/.test(period) && h < 12) h += 12
+  // 晚上12点 (or 晚上0点) is the midnight that ends the evening, i.e. 00:00 of the next day.
+  const midnight = /^晚/.test(period) && (h === 12 || h === 0)
+  if (midnight) h = 0
+  else if (/下午|傍晚|晚/.test(period) && h < 12) h += 12
   if (period === '中午' && h >= 1 && h <= 5) h += 12
   if (period === '凌晨' && h === 12) h = 0
-  return { time: pad(h) + ':' + pad(minute), text: text.replace(token, '').trim() }
+  return {
+    time: pad(h) + ':' + pad(minute),
+    text: text.replace(token, '').trim(),
+    nextDay: midnight,
+  }
 }
 const categories: [RegExp, string][] = [
   [/早餐|早饭|午饭|午餐|晚饭|晚餐|夜宵|外卖|咖啡|餐饮|奶茶|吃饭/, '餐饮'],
@@ -149,7 +156,8 @@ export function interpret(input: string, today = localDate()): QuickResult {
   if (!isEvent && !isTask && !date.date) return inbox()
   const title = trimTitle(clock.text.replace(/^(日程|任务|待办|提醒我|记得)\s*[:：]?/, ''))
   if (!title) return inbox()
-  const d = isEvent || clock.time ? dateOf : date.date
+  const base = isEvent || clock.time ? dateOf : date.date
+  const d = clock.nextDay ? day(1, base) : base
   const hint = [d || '日期待定', clock.time, title].filter(Boolean).join(' · ')
   if (isEvent)
     return {
